@@ -1,9 +1,20 @@
 import Data.List
 base = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
-rotor x a = case a `elemIndex` base of
+mapping b x c = case c `elemIndex` b of
 	Just z -> (!!) x z
-	Nothing -> a
+	Nothing -> c
+
+rotor x c = mapping base x c
+
+shift n c = case c `elemIndex` base of
+	Just z -> (!!) base ((z+n) `mod` length base)
+	Nothing -> c
+
+rotate n f = (shift (-n)).f.(shift n)
+
+rev f = mapping (map f base) base
+
 
 i =     rotor "EKMFLGDQVZNTOWYHXUSPAIBRCJ"
 ii =    rotor "AJDKSIRUXBLHWTMCQGZNPYFVOE"
