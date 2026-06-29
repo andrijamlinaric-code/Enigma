@@ -3,10 +3,10 @@ all: main
 	echo "OK"
 
 main: clean
-	ghc -dynamic --make -outputdir build -o enigma main.hs
+	ghc -dynamic --make -outputdir build -i ./rotors.hs -o enigma main.hs
 
-test:
-	ghci main.hs
+test: all
+	./enigma
 
 clean:
 	rm -r build 2> /dev/null || :
