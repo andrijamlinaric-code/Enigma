@@ -3,15 +3,32 @@ module Rotors where
 import Data.List
 base = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
+data Rotor = NONE
+	| I
+	| II
+	| III
+	| IV
+	| V
+	| VI
+	| VII
+	| VIII
+	| BETA
+	| GAMMA
+	| UKW_B
+	| UKW_C
+	deriving (Show, Eq)
+
+all_rotors = [NONE,I,II,III,IV,V,VI,VII,VIII,BETA,GAMMA,UKW_B,UKW_C]
+
 applyListToList fs xs = zipWith ($) fs xs
 
-compositeList fs = foldr (.) id $ reverse fs
+compositeList fs = foldr (.) id fs
 
 mapping b x c = case c `elemIndex` b of
 	Just z -> (!!) x z
 	Nothing -> c
 
-rotor x c = mapping base x c
+rotorMapping x c = mapping base x c
 
 shift n c = case c `elemIndex` base of
 	Just z -> (!!) base ((z+n) `mod` length base)
@@ -22,37 +39,43 @@ rotate n f = (shift (-n)).f.(shift n)
 rev f = mapping (map f base) base
 
 num c = case c `elemIndex` base of
-	Just z -> z
+	Just z -> z + 1
 	Nothing -> 0
 
-none = rotor base
-i     = rotor "EKMFLGDQVZNTOWYHXUSPAIBRCJ"
-ii    = rotor "AJDKSIRUXBLHWTMCQGZNPYFVOE"
-iii   = rotor "BDFHJLCPRTXVZNYEIWGAKMUSQO"
-iv    = rotor "ESOVPZJAYQUIRHXLNFTGKDCMWB"
-v     = rotor "VZBRGITYUPSDNHLXAWMJQOFECK"
-vi    = rotor "JPGVOUMFYQBENHZRDKASXLICTW"
-vii   = rotor "NZJHGRCXMYSWBOUFAIVLPEKQDT"
-viii  = rotor "FKQHTLXOCBJSPDZRAMEWNIUYGV"
-beta  = rotor "LEYJVCNIXWPBQMDRTAKZGFUHOS"
-gamma = rotor "FSOKANUERHMBTIYCWLQPZXVGJD"
-ukw_b = rotor "ENKQAUYWJICOPBLMDXZVFTHRGS"
-ukw_c = rotor "RDOBJNTKVEHMLFCWZAXGYIPSUQ"
+chr i = (!!) base ((i-1) `mod` 25)
 
-rotorsFuncs = [none, i, ii, iii, iv, v, vi, vii, viii, beta, gamma, ukw_b, ukw_c]
+rotor r = case r of
+	NONE  -> id
+	I     -> rotorMapping "EKMFLGDQVZNTOWYHXUSPAIBRCJ"
+	II    -> rotorMapping "AJDKSIRUXBLHWTMCQGZNPYFVOE"
+	III   -> rotorMapping "BDFHJLCPRTXVZNYEIWGAKMUSQO"
+	IV    -> rotorMapping "ESOVPZJAYQUIRHXLNFTGKDCMWB"
+	V     -> rotorMapping "VZBRGITYUPSDNHLXAWMJQOFECK"
+	VI    -> rotorMapping "JPGVOUMFYQBENHZRDKASXLICTW"
+	VII   -> rotorMapping "NZJHGRCXMYSWBOUFAIVLPEKQDT"
+	VIII  -> rotorMapping "FKQHTLXOCBJSPDZRAMEWNIUYGV"
+	BETA  -> rotorMapping "LEYJVCNIXWPBQMDRTAKZGFUHOS"
+	GAMMA -> rotorMapping "FSOKANUERHMBTIYCWLQPZXVGJD"
+	UKW_B -> rotorMapping "ENKQAUYWJICOPBLMDXZVFTHRGS"
+	UKW_C -> rotorMapping "RDOBJNTKVEHMLFCWZAXGYIPSUQ"
 
-noneTurnover  = []
-iTurnover     = ['Q']
-iiTurnover    = ['E']
-iiiTurnover   = ['V']
-ivTurnover    = ['J']
-vTurnover     = ['Z']
-viTurnover    = ['Z','M']
-viiTurnover   = ['Z','M']
-viiiTurnover  = ['Z','M']
-betaTurnover  = []
-gammaTurnover = []
-ukw_bTurnover = []
-ukw_cTurnover = []
+[none, i, ii, iii, iv, v, vi, vii, viii, beta, gamma, ukw_b, ukw_c] = map rotor all_rotors
 
-rotorsTurnover = [noneTurnover, iTurnover, iiTurnover, iiiTurnover, ivTurnover, vTurnover, viTurnover, viiTurnover, viiiTurnover, betaTurnover, gammaTurnover, ukw_bTurnover, ukw_cTurnover]
+turnover r c = elem c $ turnoverMapping r
+
+turnoverMapping r = case r of 
+	NONE  -> []
+	I     -> ['Q']
+	II    -> ['E']
+	III   -> ['V']
+	IV    -> ['J']
+	V     -> ['Z']
+	VI    -> ['Z','M']
+	VII   -> ['Z','M']
+	VIII  -> ['Z','M']
+	BETA  -> []
+	GAMMA -> []
+	UKW_B -> []
+	UKW_C -> []
+
+-- rotorsTurnover = [noneTurnover, iTurnover, iiTurnover, iiiTurnover, ivTurnover, vTurnover, viTurnover, viiTurnover, viiiTurnover, betaTurnover, gammaTurnover, ukw_bTurnover, ukw_cTurnover]

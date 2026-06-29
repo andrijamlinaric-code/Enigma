@@ -3,23 +3,35 @@ import Options.Applicative
 import Rotors
 
 ringS = [1,1,1,1]
-[ringS1, ringS2, ringS3, ringSG] = ringS
+[ringSG, ringS1, ringS2, ringS3] = ringS
 
 rotorP = [1,1,1,1]
-[rotorP1, rotorP2, rotorP3, rotorPG] = rotorP
+[rotorPG, rotorP1, rotorP2, rotorP3] = rotorP
 
-rotorC = [i,i,i,beta]
-[rotorC1, rotorC2, rotorC3, rotorCG] = rotorC
+rotorC = [BETA,I,I,I]
+[rotorCG, rotorC1, rotorC2, rotorC3] = rotorC
 
 -- rotorS = applyListToList [rotate (1-x) | x <- ringS] rotorC
 -- [rotorS1, rotorS2, rotorS3, rotorSG] = rotorS
 
-reflector = ukw_b
+reflector = UKW_B
 
-enigma rc rs rp ref = 
-	let rotors = applyListToList [rotate (y-x) | (x,y) <- zip rs rp] rc in 
+plugboard a = a
+
+increment rc rp =
+	let rp_c = map chr rp in
+	let toTurnover = applyListToList (map turnover rc) rp_c in
+	let rp' = zipWith (+) rp (tail(fromEnum `map` toTurnover) ++ [1]) in rp'
+
+setting rc rs rp ref plg = 
+	let rotors = [rot $ rotor r | (s,p,r) <- zip3 rs rp rc, let rot = rotate (p-s)] in 
+	let rotors' = [rot (rev $ rotor r) | (s,p,r) <- zip3 rs rp rc, let rot = rotate (p-s)] in 
 	let wirepath = compositeList rotors in
-	let curr = (rev wirepath).ref.wirepath in [curr]
+	let wirepath_rev = compositeList (reverse rotors') in
+	let curr = wirepath_rev.(rotor ref).wirepath in curr
+
+enigma rc rs rp ref =
+	[ setting rc rs rp' ref | rp' <- iterate (increment rc) rp ]
 
 -- wirepath = compositeList rotors
 
@@ -28,6 +40,8 @@ enigma rc rs rp ref =
 main :: IO()
 main = do{
 	-- print(applyListToList enigma "AAAAAAAAAAAAAAAA");
-	print(head (enigma rotorC ringS rotorP reflector) 'A');
+	print(applyListToList (enigma rotorC ringS rotorP reflector) "AAAAAAAA");
+	print(setting rotorC [1,1,1,1] [1,1,1,1] reflector 'A');
+	-- print([rp' | rp' <- iterate(increment rotorC) [1,1,1,1]]);
     print ("Hello, World!");
 }
