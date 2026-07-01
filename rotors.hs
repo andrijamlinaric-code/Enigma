@@ -36,13 +36,16 @@ shift n c = case c `elemIndex` base of
 
 rotate n f = (shift (-n)).f.(shift n)
 
+shiftList list = lb ++ la
+	where (la, lb) = splitAt 1 list
+
 rev f = mapping (map f base) base
 
 num c = case c `elemIndex` base of
 	Just z -> z + 1
 	Nothing -> 0
 
-chr i = (!!) base ((i-1) `mod` 25)
+chr i = (!!) base ((i-1) `mod` 26)
 
 rotor r = case r of
 	NONE  -> id
