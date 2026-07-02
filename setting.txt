@@ -1,0 +1,1 @@
+Setting {rotors=[BETA,V,VI,VIII],ringSettings=[5,16,5,12],rotorPosition=['C','D','S','Z'],reflector=UKW_C,plugboardWiring=[('A','E'),('B','F'),('C','M'),('D','Q'),('H','U'),('J','N'),('L','X'),('P','R'),('S','Z'),('V','W')]}

@@ -16,7 +16,29 @@ data Rotor = NONE
 	| GAMMA
 	| UKW_B
 	| UKW_C
-	deriving (Show, Eq)
+	deriving (Show, Read, Eq)
+
+-- instance Read Rotor where
+-- 	readsPrec d r = 
+-- 		(\r -> [((toEnum m)::Rotor,t) |
+-- 			(m,t) <- readsPrec 11 r
+-- 		]) r
+
+-- instance Show Rotor where
+-- 	showsPrec d a = case a of
+-- 		NONE  -> showString "NONE"
+-- 		I     -> showString "I"
+-- 		II    -> showString "II"
+-- 		III   -> showString "III"
+-- 		IV    -> showString "IV"
+-- 		V     -> showString "V"
+-- 		VI    -> showString "VI"
+-- 		VII   -> showString "VII"
+-- 		VIII  -> showString "VIII"
+-- 		BETA  -> showString "ϐ"
+-- 		GAMMA -> showString "γ"
+-- 		UKW_B -> showString "b"
+-- 		UKW_C -> showString "c"
 
 all_rotors = [NONE,I,II,III,IV,V,VI,VII,VIII,BETA,GAMMA,UKW_B,UKW_C]
 
@@ -43,7 +65,7 @@ rev f = mapping (map f base) base
 
 num c = case c `elemIndex` base of
 	Just z -> z + 1
-	Nothing -> 0
+	Nothing -> 1
 
 chr i = (!!) base ((i-1) `mod` 26)
 
