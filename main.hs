@@ -30,10 +30,17 @@ plugboard (w:ws) c
 	| otherwise  = plugboard ws c
 	
 
+turn (b1:b2:bs) (r1:r2:rs) (c1:c2:cs) = (( or (zipWith (&&) [b1,b2] (zipWith turnover [r1,r2] [c1,c2])) ): next)
+	where next = turn (b2:bs) (r2:rs) (c2:cs)
+turn (b:[]) (r:[]) (c:[]) = [b]
+-- ((b1 && turnover r1 c1) || (b2 && turnover r2 c2))
+
 increment rc rp =
 	let rp_c = map chr rp in
-	let toTurnover = applyListToList (map turnover rc) rp_c in
-	let rp' = zipWith (+) rp (fromEnum `map` (zipWith (&&) (zipWith (||) (zipWith (&&) toTurnover [False,False,True,True]) (tail toTurnover ++ [True])) [False,True,True,True])) in rp'
+	let toTurnover = turn [False, False, True, True] rc rp_c in
+	let rp' = zipWith (+) (fromEnum `map` toTurnover) rp in rp'
+	-- let toTurnover = applyListToList (map turnover rc) rp_c in
+	-- let rp' = zipWith (+) rp (fromEnum `map` (zipWith (&&) (zipWith (||) (zipWith (&&) toTurnover [False,False,True,True]) (tail toTurnover ++ [True])) [False,True,True,True])) in rp'
 
 setting rc rs rp ref plg = 
 	let rotors = [rot $ rotor r | (s,p,r) <- zip3 rs rp rc, let rot = rotate (p-s)] in 
@@ -50,6 +57,8 @@ enigma rc rs rp ref plg =
 -- enigma = [ (rev wirepath).reflector.wirepath | x <- iterate (+1) 0]
 
 msg = "LANOTCTOUARBBFPMHPHGCZXTDYGAHGUFXGEWKBLKGJWLQXXTGPJJAVTOCKZFSLPPQIHZFXOEBWIIEKFZLCLOAQJULJOYHSSMBBGWHZANVOIIPYRBRTDJQDJJOQKCXWDNBBTYVXLYTAPGVEATXSONPNYNQFUDBBHHVWEPYEYDOHNLXKZDNWRHDUWUJUMWWVIIWZXIVIUQDRHYMNCYEFUAPNHOTKHKGDNPSAKNUAGHJZSMJBMHVTREQEDGXHLZWIFUSKDQVELNMIMITHBHDBWVHDFYHJOQIHORTDJDBWXEMEAYXGYQXOHFDMYUXXNOJAZRSGHPLWMLRECWWUTLRTTVLBHYOORGLGOWUXNXHMHYFAACQEKTHSJW"
+
+
 
 main :: IO()
 main = do{
